@@ -1,8 +1,12 @@
 # Changelog
 
-## [Unreleased]
+## [0.21.2] - 2026-12-14
 
 ### Changed
+
+- **`scripts/mcp-refs.config.json` の版**: houki-egov-mcp 0.20.0 → 0.21.1、houki-nta-mcp 0.27.0 → 0.27.1。`mcp-snapshots/` を作り直しました。差分は `version` と `errorCodesSource` の URL だけです（ツール 14・code 14 / ツール 14・code 12 のまま）。0.21.1 の CHANGELOG に「egov 0.21.0 の追随と一緒に出します」と書いた分が入っていなかったので、ここで入れます。README の推奨バージョンも同じ版にしました
+- **houki-egov-mcp v0.21.1 の DB の入れ直しの案内**（houki-egov-mcp #124）: v0.21.0 以前に作った DB は、ルビの付く字が条の見出し・本文の先頭に移っていて `search_fulltext` で当たらない語があること、v0.21.1 以上の `--bulk-download-everything` を 1 回実行して入れ直すことを、README の「ローカル DB」、`SKILL.md` の「利用前提」、`docs/NOTES.md` に書きました。`SKILL.md` には、ルビの付きそうな語で 0 件のときに DB が入れ直し前である可能性を伝えることも書きました
+- **`docs/NOTES.md`**: houki-egov-mcp の v0.21.1・v0.21.0、houki-nta-mcp の v0.27.1 の節を足しました。v0.21.1 の節には、`get_law`・`get_law_range`・`get_toc` が今もルビの読みを字のすぐ後ろに入れて返すこと（`幇ほう助`）を書いています
 
 - **`scripts/mcp-refs.config.json` の版**: pdf-reader-mcp 0.15.5 → 0.23.0。`mcp-snapshots/pdf-reader.json` を作り直しました。ツールは 19 → 18 で、0.17.0 で削除された `validate_tagged`・`validate_metadata` が無くなり、0.16.0 で足された `inspect_catalog` が増えました。0.20.0 で `get_page_count` に引数 `response_format` が増えました。このスキルの文書はどのツールも呼んでいないので、手順の変更はありません
 - **code の一覧に `RENDERER_NOT_AVAILABLE` を足しました**（10 → 11）。pdf-reader-mcp 0.19.0 で増えた code で、`render_page` がページを画像にするための部品（`@hyzyla/pdfium`）を読み込めないときに返ります。週 1 回の MCP drift（2026-11-16、npm の最新版 0.23.0 との突き合わせ）が「`RENDERER_NOT_AVAILABLE` の行がありません」で失敗したことへの対応です。`docs/ERROR-CODES.md` に行を、`docs/ERROR-HANDLING.md` の「コード別の標準対応」に節を足しました

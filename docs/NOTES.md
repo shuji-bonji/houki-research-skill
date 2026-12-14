@@ -4,6 +4,17 @@
 
 ## houki-egov-mcp
 
+### v0.21.1 — ルビの付く字の取り込み
+
+- 一括ダウンロードの取り込みで、ルビ（振り仮名）の読みと傍点を取り込まず、ルビの付く字を条文の元の位置に置きます。v0.21.0 以前は、読みと字が条の見出し・本文の先頭に移り（刑法 62 条の見出しが `ほう幇（助）`）、`search_fulltext` で `幇助`・`心裡留保`・`失踪` などの語が当たりません
+- v0.21.0 以前に作った DB は、v0.21.1 以上の `--bulk-download-everything`（全件の zip 約 290 MB）を 1 回実行して入れ直してください。DB の版（3）は変わらないので DB はそのまま開けますが、入れ直すまでルビ・上付き・下付き・数式を持つ条（全体の約 0.8%）は崩れたままです。`--sync` は差分に入っている法令しか入れ直しません
+- 文の途中の上付き・下付き・数式の字も、条文の元の位置に入ります。上付き・下付きの印は付きません（`１０３`）
+- `get_law`・`get_law_range`・`get_toc` は、v0.21.1 でもルビの読みを字のすぐ後ろに入れて返します（`幇ほう助`）。`search_fulltext` の `caption`・`snippet`（`幇助`）とは字が違います
+
+### v0.21.0 — `get_toc` の `truncated_by`
+
+- `get_toc` の応答に `truncated_by` が付きます。`depth` で枝を刈ったときは `"depth"`、刈らなかったときは `null` です。v0.20.x 以前は `truncated` だけです
+
 ### v0.20.0 — DB の状態ごとの案内と `--status`
 
 - `search_fulltext` の `api-fallback` の `note` の先頭に DB のパスが入り、DB の状態ごとに文が分かれます
@@ -62,6 +73,11 @@
 - Skill は動きますが、この文書に書いた手順の多くが使えません
 
 ## houki-nta-mcp
+
+### v0.27.1 — `nta_get_tsutatsu` の `ARTICLE_NOT_FOUND` の案内
+
+- 取り込み済みの通達に求めた条項が無いとき、`hint` にコマンド（`npx -y @shuji-bonji/houki-nta-mcp@latest --bulk-download --tsutatsu="<正式名>"`）が入り、`next_actions` に `nta_search_tsutatsu` と `cli_bulk_download` が付きます。v0.27.0 以前は `hint` がフラグだけで、`next_actions` がありません
+- `available_clauses` を返すとき、元になった条項の総数が `available_clauses_total` に付きます。50 件で切れたときは `hint` の末尾にその旨が入ります
 
 ### v0.27.0 — 入る権限の無いフォルダーの DB と、取り込めない通達
 

@@ -152,8 +152,8 @@ v0.7.0 から `houki-egov-mcp` と `houki-nta-mcp` を `dependencies` に宣言�
 
 | MCP / パッケージ                   | 要否 | 推奨バージョン | 動作する最低バージョン | リンク |
 | ---------------------------------- | ---- | -------------- | ---------------------- | ------ |
-| `@shuji-bonji/houki-egov-mcp`      | 必須 | v0.20.0 以上   | v0.2.0                 | [npm](https://www.npmjs.com/package/@shuji-bonji/houki-egov-mcp) · [GitHub](https://github.com/shuji-bonji/houki-egov-mcp) |
-| `@shuji-bonji/houki-nta-mcp`       | 必須 | v0.27.0 以上   | v0.7.0（通達の手順は v0.11.0） | [npm](https://www.npmjs.com/package/@shuji-bonji/houki-nta-mcp) · [GitHub](https://github.com/shuji-bonji/houki-nta-mcp) |
+| `@shuji-bonji/houki-egov-mcp`      | 必須 | v0.21.1 以上   | v0.2.0                 | [npm](https://www.npmjs.com/package/@shuji-bonji/houki-egov-mcp) · [GitHub](https://github.com/shuji-bonji/houki-egov-mcp) |
+| `@shuji-bonji/houki-nta-mcp`       | 必須 | v0.27.1 以上   | v0.7.0（通達の手順は v0.11.0） | [npm](https://www.npmjs.com/package/@shuji-bonji/houki-nta-mcp) · [GitHub](https://github.com/shuji-bonji/houki-nta-mcp) |
 | `@shuji-bonji/pdf-reader-mcp`      | 任意 | v0.15.5 以上   | v0.4.0                 | [npm](https://www.npmjs.com/package/@shuji-bonji/pdf-reader-mcp) · [GitHub](https://github.com/shuji-bonji/pdf-reader-mcp) |
 | `@shuji-bonji/houki-abbreviations` | 各 MCP に内蔵 | — | v0.3.0           | [npm](https://www.npmjs.com/package/@shuji-bonji/houki-abbreviations) · [GitHub](https://github.com/shuji-bonji/houki-abbreviations) |
 
@@ -167,6 +167,7 @@ v0.7.0 から `houki-egov-mcp` と `houki-nta-mcp` を `dependencies` に宣言�
 両 MCP の全文検索と国税庁の文書の検索は、ローカル DB を引きます。版を上げるときと、DB が見つからないときに確かめることです。
 
 - houki-egov-mcp を v0.18.x 以前から v0.19.0 以上に上げたら、`npx -y @shuji-bonji/houki-egov-mcp@latest --bulk-download-everything` で DB を作り直してください。作り直した DB を v0.18.x 以前で開くと全テーブルが消えます（[詳細](docs/NOTES.md#houki-egov-mcp)）
+- houki-egov-mcp を v0.21.0 以前から v0.21.1 以上に上げたら、同じコマンドを 1 回実行して全件を入れ直してください。v0.21.0 以前に作った DB は、ルビ（振り仮名）の付く字が条の見出し・本文の先頭に移っていて、`search_fulltext` で `幇助`・`心裡留保` などの語が当たりません。`--sync` では全体は直りません（[詳細](docs/NOTES.md#houki-egov-mcp)）
 - houki-nta-mcp を v0.23.x 以前から v0.24.0 以上に上げたときは、DB は最初に開いたときに移行されます。取り込み直しは要りません。v0.23.x 以前に戻すときは、`HOUKI_NTA_DB_PATH` で別の DB ファイルを指してください（[詳細](docs/NOTES.md#houki-nta-mcp)）
 - 案内のコマンドは `npx -y @shuji-bonji/<パッケージ>@latest <フラグ>` の形です（houki-egov-mcp v0.20.0・houki-nta-mcp v0.25.0 以上）。この README と Skill の文書でフラグだけを書いているところ（`--bulk-download-everything` など）も、この形で実行してください
 - 投入したはずなのに「DB に入っていません」と返るときは、投入したシェルで `--status` を実行し、表示される DB のパスを応答の `note` / `hint` のパスと比べてください。手順は [`docs/ERROR-HANDLING.md`](skills/houki-research/docs/ERROR-HANDLING.md) の「MCP サーバーが開いている DB を確かめる」にあります

@@ -342,6 +342,7 @@ MCP を組み込む開発者は問いを投げる利用者ではなく、契約�
 - **`houki-egov-mcp` / `houki-nta-mcp`** が Claude Desktop / Claude Code に登録済みであること。`pdf-reader-mcp` は添付 PDF を表として取るときに使うが、無くても手元の PDF 読み取りツールで代わりになる (鉄則 3 の「添付 PDF に当たったら」)
 - houki-nta-mcp の bulk DL (`--bulk-download-everything`) が初回完了済みであること
 - houki-egov-mcp の `search_fulltext` で条文本文を探すなら、houki-egov-mcp の bulk DL (`--bulk-download-everything`、全件の zip 約 290 MB) が済んでいること。houki-egov-mcp v0.19.0 で DB の版が 3 になり、v0.18.x 以前に作った DB は使えない。v0.19.0 以上の `--bulk-download-everything` で作り直す。作り直した DB を v0.18.x 以前の houki-egov-mcp で開くと全テーブルが消えるので、作り直した後は CLI と MCP サーバー (plugin) の版を v0.19.0 以上にそろえる
+- houki-egov-mcp v0.21.0 以前に作った DB は、ルビ (振り仮名) の付く字が条の見出し・本文の先頭に移っていて、`search_fulltext` で `幇助`・`心裡留保` などの語が当たらない。v0.21.1 以上の `--bulk-download-everything` を 1 回実行して全件を入れ直す (`--sync` では全体は直らない)。ルビの付きそうな語 (常用漢字でない字を含む語) で 0 件のときは、「その語を含む条は無い」と決めず、DB が入れ直し前である可能性をユーザーに伝える。全件を取り込んだ日時は `freshness.last_full_dl_at` に入るが、どの版の houki-egov-mcp で取り込んだかは応答からは分からない
 - houki-nta-mcp v0.24.0 で DB の版が 12 になった。v0.23.x 以前で作った DB は、v0.24.0 の CLI かツールが最初に開いたときに行を保ったまま移行されるので、取り込み直しは要らない。移行した DB を v0.23.x 以前の houki-nta-mcp で開くと全テーブルが消えて作り直されるので、v0.23.x 以前に戻すときは `HOUKI_NTA_DB_PATH` で別の DB ファイルを指す
 - houki-egov-mcp v0.20.0・houki-nta-mcp v0.25.0 以上では、応答と CLI が案内するコマンドは `npx -y @shuji-bonji/<パッケージ>@latest <フラグ>` の形 (環境変数で DB の場所を決めて起動したときは、同じ変数が前に付く)。この Skill の文書でフラグだけを書いているところ (`--bulk-download-everything` など) も、この形で実行する。MCP サーバーと CLI が同じ DB を開いているかは、両 MCP の `--status` で確かめる ([`docs/ERROR-HANDLING.md`](docs/ERROR-HANDLING.md) の「MCP サーバーが開いている DB を確かめる」)
 
