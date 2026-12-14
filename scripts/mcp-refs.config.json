@@ -5,7 +5,7 @@
       "name": "houki-egov",
       "column": "houki-egov-mcp",
       "npm": "@shuji-bonji/houki-egov-mcp",
-      "version": "0.21.1",
+      "version": "0.21.2",
       "repo": "shuji-bonji/houki-egov-mcp",
       "errorCodes": { "spec": "specs/current/common_errors/spec.md" }
     },

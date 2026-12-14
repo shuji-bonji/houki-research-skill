@@ -152,7 +152,7 @@ v0.7.0 から `houki-egov-mcp` と `houki-nta-mcp` を `dependencies` に宣言�
 
 | MCP / パッケージ                   | 要否 | 推奨バージョン | 動作する最低バージョン | リンク |
 | ---------------------------------- | ---- | -------------- | ---------------------- | ------ |
-| `@shuji-bonji/houki-egov-mcp`      | 必須 | v0.21.1 以上   | v0.2.0                 | [npm](https://www.npmjs.com/package/@shuji-bonji/houki-egov-mcp) · [GitHub](https://github.com/shuji-bonji/houki-egov-mcp) |
+| `@shuji-bonji/houki-egov-mcp`      | 必須 | v0.21.2 以上   | v0.2.0                 | [npm](https://www.npmjs.com/package/@shuji-bonji/houki-egov-mcp) · [GitHub](https://github.com/shuji-bonji/houki-egov-mcp) |
 | `@shuji-bonji/houki-nta-mcp`       | 必須 | v0.27.1 以上   | v0.7.0（通達の手順は v0.11.0） | [npm](https://www.npmjs.com/package/@shuji-bonji/houki-nta-mcp) · [GitHub](https://github.com/shuji-bonji/houki-nta-mcp) |
 | `@shuji-bonji/pdf-reader-mcp`      | 任意 | v0.15.5 以上   | v0.4.0                 | [npm](https://www.npmjs.com/package/@shuji-bonji/pdf-reader-mcp) · [GitHub](https://github.com/shuji-bonji/pdf-reader-mcp) |
 | `@shuji-bonji/houki-abbreviations` | 各 MCP に内蔵 | — | v0.3.0           | [npm](https://www.npmjs.com/package/@shuji-bonji/houki-abbreviations) · [GitHub](https://github.com/shuji-bonji/houki-abbreviations) |

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.21.3] - 2026-12-14
+
+### Changed
+
+- **`scripts/mcp-refs.config.json` の版**: houki-egov-mcp 0.21.1 → 0.21.2。`mcp-snapshots/houki-egov.json` を作り直しました。差分は `version` と `errorCodesSource` の URL だけです（ツール 14・code 14 のまま）。README の推奨バージョンも同じ版にしました
+- **`docs/NOTES.md`**: houki-egov-mcp の v0.21.2 の節を足しました（houki-egov-mcp #127）。`get_law`・`get_law_range`・`get_toc`・`verify_citations` がルビの読みと傍点を返さなくなり、`search_fulltext` と同じ字になること、読みは `get_law` の `format: "json"` で見られること、DB の入れ直しは要らないことを書いています。手順（`SKILL.md`・`workflows/`）の変更はありません
+
 ## [0.21.2] - 2026-12-14
 
 ### Changed
