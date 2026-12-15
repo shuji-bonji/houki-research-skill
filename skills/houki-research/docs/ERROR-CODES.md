@@ -94,13 +94,14 @@ flowchart LR
 | `INVALID_PDF` | PDF が壊れていて読めない | | | ○ |
 | `ENCRYPTED_PDF` | PDF が暗号化されていて読めない。pdf-reader-mcp はパスワードを受け取らないので、復号したファイルを渡さない限り読めない（v0.19.0 以上は `retryable: false`） | | | ○ |
 | `UNSUPPORTED_PDF_FEATURE` | pdf-reader-mcp が扱えない PDF の機能（XFA フォームなど）を使っている | | | ○ |
-| `FILE_TOO_LARGE` | ファイルが大きさの上限（50 MB）を超えている（pdf-reader-mcp は PDF、houki-egov-mcp は `get_attachment` / `get_law_file` の `save: true`） | ○ | | ○ |
+| `FILE_TOO_LARGE` | ファイルが大きさの上限を超えている。houki-egov-mcp は `get_attachment` / `get_law_file` の `save: true` で、上限は 50 MB（`retryable: false`）。pdf-reader-mcp はローカルの PDF の上限が既定で 200 MiB（v0.27.0 以上。v0.26.x までは 50 MiB）、`read_url` のダウンロードの上限が既定で 50 MiB で、どちらも環境変数 `PDF_READER_MAX_FILE_SIZE_MB` / `PDF_READER_MAX_DOWNLOAD_SIZE_MB`（単位は MiB）で変えられる（v0.24.0 以上は `retryable: true`） | ○ | | ○ |
 
-### PDF を描画する部品が無い
+### `render_page` がページを画像にできない
 
 | code | 意味 | houki-egov-mcp | houki-nta-mcp | pdf-reader-mcp |
 | --- | --- | --- | --- | --- |
 | `RENDERER_NOT_AVAILABLE` | `render_page` がページを画像にするための部品（任意の依存パッケージ `@hyzyla/pdfium`）を読み込めない。pdf-reader-mcp v0.19.0 以上で、`retryable: true`（部品を入れてから同じ呼び出しをすれば通る。サーバーの再起動は要らない）。ほかのツールはこの部品を使わないので返さない | | | ○ |
+| `RENDERER_LIMIT_EXCEEDED` | `render_page` に渡したファイルが 4 GiB（4,294,967,295 バイト）以上で、ページを画像にするための部品が扱えない（部品の中のファイルの長さと位置が 32 ビットのため）。pdf-reader-mcp v0.26.0 以上で、`retryable: false`（`PDF_READER_MAX_FILE_SIZE_MB` を上げても通らないので `FILE_TOO_LARGE` とは分けている）。`detail` に `size_bytes` と `limit_bytes` が入る。ほかのツールは返さない | | | ○ |
 
 ### サーバー内部の失敗
 
@@ -117,7 +118,7 @@ flowchart LR
 
 ## `retryable` の読み方
 
-再試行してよいかは、code から決めずに応答の `retryable` を見ます。同じ code でも、MCP と場面によって `retryable` が違います（例: `SOURCE_API_ERROR` は、5xx では `retryable: true` だが、429 以外の 4xx（403・400 など）を受けたときは `retryable: false`。houki-nta-mcp は v0.24.0 以上で、v0.23.x までは 4xx でも `retryable: true` だった）。`INTERNAL_ERROR` と `UNKNOWN_TOOL` は、houki-egov-mcp v0.17.0・houki-nta-mcp v0.23.0 以上では、どの場面でも `retryable: false` です（処理中の想定外の例外も、ページの解析の失敗も）。pdf-reader-mcp は v0.19.0 以上で、`retryable` の値を code ごとに 1 つに決めています（`INVALID_ARGUMENT`・`SOURCE_TIMEOUT`・`SOURCE_UNAVAILABLE`・`RENDERER_NOT_AVAILABLE` が `true`、ほかは `false`）。`retryable` が付かない応答の扱いと、再試行の回数は [`ERROR-HANDLING.md`](ERROR-HANDLING.md) に書きます。
+再試行してよいかは、code から決めずに応答の `retryable` を見ます。同じ code でも、MCP と場面によって `retryable` が違います（例: `SOURCE_API_ERROR` は、5xx では `retryable: true` だが、429 以外の 4xx（403・400 など）を受けたときは `retryable: false`。houki-nta-mcp は v0.24.0 以上で、v0.23.x までは 4xx でも `retryable: true` だった）。`INTERNAL_ERROR` と `UNKNOWN_TOOL` は、houki-egov-mcp v0.17.0・houki-nta-mcp v0.23.0 以上では、どの場面でも `retryable: false` です（処理中の想定外の例外も、ページの解析の失敗も）。pdf-reader-mcp は v0.19.0 以上で、`retryable` の値を code ごとに 1 つに決めています（`INVALID_ARGUMENT`・`SOURCE_TIMEOUT`・`SOURCE_UNAVAILABLE`・`RENDERER_NOT_AVAILABLE` と、v0.24.0 以上の `FILE_TOO_LARGE` が `true`、ほかは `false`）。`retryable` が付かない応答の扱いと、再試行の回数は [`ERROR-HANDLING.md`](ERROR-HANDLING.md) に書きます。
 
 ## code の名前の付け方
 

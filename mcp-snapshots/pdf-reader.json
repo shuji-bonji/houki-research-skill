@@ -2,7 +2,7 @@
   "$comment": "自動生成（scripts/update-mcp-snapshots.mjs）。手で編集しないでください",
   "server": "pdf-reader",
   "npm": "@shuji-bonji/pdf-reader-mcp",
-  "version": "0.23.0",
+  "version": "0.36.1",
   "tools": [
     {
       "name": "compare_structure",
@@ -83,6 +83,7 @@
         "file_path",
         "include_xmp",
         "max_outline_items",
+        "outline_start",
         "response_format"
       ],
       "required": [
@@ -103,6 +104,17 @@
     },
     {
       "name": "inspect_signatures",
+      "properties": [
+        "file_path",
+        "response_format"
+      ],
+      "required": [
+        "file_path"
+      ],
+      "acceptsUnknownArgs": false
+    },
+    {
+      "name": "inspect_struct_parents",
       "properties": [
         "file_path",
         "response_format"
@@ -234,7 +246,7 @@
       "acceptsUnknownArgs": false
     }
   ],
-  "errorCodesSource": "@shuji-bonji/pdf-reader-mcp@0.23.0 の dist/errors.d.ts（LawErrorCode）",
+  "errorCodesSource": "@shuji-bonji/pdf-reader-mcp@0.36.1 の dist/errors.d.ts（LawErrorCode）",
   "errorCodes": [
     "DOC_NOT_FOUND",
     "ENCRYPTED_PDF",
@@ -242,6 +254,7 @@
     "INTERNAL_ERROR",
     "INVALID_ARGUMENT",
     "INVALID_PDF",
+    "RENDERER_LIMIT_EXCEEDED",
     "RENDERER_NOT_AVAILABLE",
     "SOURCE_API_ERROR",
     "SOURCE_TIMEOUT",

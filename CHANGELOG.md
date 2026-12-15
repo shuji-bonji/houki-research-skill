@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.21.4] - 2026-12-15
+
+### Changed
+
+- **`scripts/mcp-refs.config.json` の版**: pdf-reader-mcp 0.23.0 → 0.36.1。`mcp-snapshots/pdf-reader.json` を作り直しました。ツールは 18 → 19 で、`inspect_struct_parents` が増えました。`inspect_catalog` に引数 `outline_start` が増えました。このスキルの文書はどちらも使っていないので、手順の変更はありません
+- **code の一覧に `RENDERER_LIMIT_EXCEEDED` を足しました**（11 → 12）。pdf-reader-mcp 0.26.0 で増えた code で、`render_page` に 4 GiB 以上のファイルを渡したときに `retryable: false` で返ります。週 1 回の MCP drift（2026-12-14、npm の最新版 0.36.1 との突き合わせ）が「`RENDERER_LIMIT_EXCEEDED` の行がありません」で失敗したことへの対応です。`docs/ERROR-CODES.md` に行を、`docs/ERROR-HANDLING.md` の「コード別の標準対応」に節を足しました。`docs/ERROR-CODES.md` の見出し「PDF を描画する部品が無い」は、2 つの code を含むので「`render_page` がページを画像にできない」に変えました
+- **`FILE_TOO_LARGE` の pdf-reader-mcp の記述を直しました**: 上限を「50 MB」と書いていましたが、pdf-reader-mcp はローカルの PDF の既定が 200 MiB（0.27.0 以上）、`read_url` のダウンロードの既定が 50 MiB で、環境変数 `PDF_READER_MAX_FILE_SIZE_MB` / `PDF_READER_MAX_DOWNLOAD_SIZE_MB` で変えられます。0.24.0 以上は `retryable: true` です。`docs/ERROR-CODES.md` の行と `retryable` の説明、`docs/ERROR-HANDLING.md` の節を、houki-egov-mcp（50 MB、`retryable: false`）と分けて書きました
+
 ## [0.21.3] - 2026-12-14
 
 ### Changed

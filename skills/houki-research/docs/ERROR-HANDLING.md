@@ -222,13 +222,21 @@ houki-egov-mcp は 429 をサーバーの中で取り直してからこの code 
 | Skill の振る舞い   | このスキルの手順は `render_page` を呼ばないので、ふつうは受け取らない。受け取ったときは同じ呼び出しを繰り返さず、`extract_tables` / `read_text` などの文字を読むツールに切り替える。`retryable: true` は「部品を入れた後なら同じ呼び出しが通る」という意味で、待てば通るという意味ではない |
 | ユーザーに見せるか | 画像でしか読めない PDF（スキャン画像など）で、文字を読むツールでも内容が取れなかったとき。応答の `error` にある部品の名前と入れ方を伝える |
 
+### `RENDERER_LIMIT_EXCEEDED`
+
+| 項目               | 内容 |
+| ------------------ | ---- |
+| 原因               | pdf-reader-mcp の `render_page` に渡したファイルが 4 GiB 以上で、ページを画像にするための部品が扱えない（pdf-reader-mcp v0.26.0 以上） |
+| Skill の振る舞い   | このスキルの手順は `render_page` を呼ばないので、ふつうは受け取らない。受け取ったときは同じ呼び出しを繰り返さない（`retryable: false`。`PDF_READER_MAX_FILE_SIZE_MB` を上げても通らない）。`read_text` / `extract_tables` に `pages` を渡して、要るページの文字だけを読む |
+| ユーザーに見せるか | 画像でしか読めないページで、文字を読むツールでも内容が取れなかったとき。応答の `detail.size_bytes` を添えて、このファイルはページを画像にして読めないことを伝える |
+
 ### `FILE_TOO_LARGE`
 
-| 項目               | 内容                                                                                                   |
-| ------------------ | ------------------------------------------------------------------------------------------------------ |
-| 原因               | ファイルが大きさの上限（50 MB）を超えている（pdf-reader-mcp の PDF、houki-egov-mcp v0.16.0 以上の `get_attachment` / `get_law_file` の `save: true`） |
-| Skill の振る舞い   | 保存しない。houki-egov-mcp では、応答の `detail.url` の URL をそのまま使う（`hint` も同じ案内）。`retryable: false` なので同じ呼び出しを繰り返さない |
-| ユーザーに見せるか | ファイルを読めなかったときだけ、URL を添えて伝える                                                     |
+| 項目               | 内容 |
+| ------------------ | ---- |
+| 原因               | ファイルが大きさの上限を超えている。houki-egov-mcp v0.16.0 以上の `get_attachment` / `get_law_file` の `save: true` は 50 MB。pdf-reader-mcp はローカルの PDF が既定で 200 MiB（v0.27.0 以上。v0.26.x までは 50 MiB）、`read_url` のダウンロードが既定で 50 MiB |
+| Skill の振る舞い   | houki-egov-mcp（`retryable: false`）: 保存しない。応答の `detail.url` の URL をそのまま使う（`hint` も同じ案内）。同じ呼び出しを繰り返さない。pdf-reader-mcp（v0.24.0 以上は `retryable: true`）: `retryable: true` は「上限を変えてサーバーを起動し直せば同じ呼び出しが通る」という意味で、待てば通るという意味ではない。Skill からは上限を変えられないので同じ呼び出しを繰り返さず、`pages` を受け取るツールなら `pages` を渡して要るページだけを読む |
+| ユーザーに見せるか | ファイルを読めなかったとき。houki-egov-mcp では URL を添える。pdf-reader-mcp では、応答の `next_actions`（`raise_size_limit`）にある環境変数（`PDF_READER_MAX_FILE_SIZE_MB` / `PDF_READER_MAX_DOWNLOAD_SIZE_MB`、単位は MiB）をサーバーの起動の設定に入れて起動し直せば読めることを伝える |
 
 ### `INTERNAL_ERROR` / `UNKNOWN_TOOL`
 
