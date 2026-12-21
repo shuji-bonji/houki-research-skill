@@ -99,13 +99,13 @@
 
 ### ステップ ⑦: 新旧対照表 PDF を表として取る
 
-pdf-reader-mcp があるので、`next_actions[0].example` をそのまま `extract_tables` に渡す:
+pdf-reader-mcp があるので、`next_actions[0].example` を `extract_tables` に渡す。houki-nta-mcp v0.28.0 の `example` は引数名が `file_path` のままで、pdf-reader-mcp v0.41.0 以上はこれを `INVALID_ARGUMENT` で拒むので、`filePath` に直して渡す:
 
 ```jsonc
 {
   "tool": "extract_tables",
   "args": {
-    "file_path": "/Users/me/.cache/houki-nta-mcp/files/kaisei/0025004-026/01.pdf",
+    "filePath": "/Users/me/.cache/houki-nta-mcp/files/kaisei/0025004-026/01.pdf",
     "pages": "1"
   }
 }

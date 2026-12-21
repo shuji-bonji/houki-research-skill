@@ -2,199 +2,226 @@
   "$comment": "自動生成（scripts/update-mcp-snapshots.mjs）。手で編集しないでください",
   "server": "pdf-reader",
   "npm": "@shuji-bonji/pdf-reader-mcp",
-  "version": "0.36.1",
+  "version": "0.46.0",
   "tools": [
     {
       "name": "compare_structure",
       "properties": [
-        "file_path_1",
-        "file_path_2",
-        "response_format"
+        "allowLargeFile",
+        "filePath1",
+        "filePath2",
+        "responseFormat"
       ],
       "required": [
-        "file_path_1",
-        "file_path_2"
+        "filePath1",
+        "filePath2"
       ],
       "acceptsUnknownArgs": false
     },
     {
       "name": "extract_structured_text",
       "properties": [
-        "file_path",
-        "include_bbox",
+        "allowLargeFile",
+        "filePath",
+        "includeBbox",
         "pages",
-        "response_format",
+        "responseFormat",
         "roles"
       ],
       "required": [
-        "file_path"
+        "filePath"
       ],
       "acceptsUnknownArgs": false
     },
     {
       "name": "extract_tables",
       "properties": [
-        "file_path",
+        "allowLargeFile",
+        "filePath",
         "pages",
-        "response_format"
+        "responseFormat"
       ],
       "required": [
-        "file_path"
+        "filePath"
       ],
       "acceptsUnknownArgs": false
     },
     {
       "name": "get_metadata",
       "properties": [
-        "file_path",
-        "response_format"
+        "allowLargeFile",
+        "filePath",
+        "responseFormat"
       ],
       "required": [
-        "file_path"
+        "filePath"
       ],
       "acceptsUnknownArgs": false
     },
     {
       "name": "get_page_count",
       "properties": [
-        "file_path",
-        "response_format"
+        "allowLargeFile",
+        "filePath",
+        "responseFormat"
       ],
       "required": [
-        "file_path"
+        "filePath"
       ],
       "acceptsUnknownArgs": false
     },
     {
       "name": "inspect_annotations",
       "properties": [
-        "file_path",
+        "allowLargeFile",
+        "filePath",
         "pages",
-        "response_format"
+        "responseFormat"
       ],
       "required": [
-        "file_path"
+        "filePath"
       ],
       "acceptsUnknownArgs": false
     },
     {
       "name": "inspect_catalog",
       "properties": [
-        "file_path",
-        "include_xmp",
-        "max_outline_items",
-        "outline_start",
-        "response_format"
+        "allowLargeFile",
+        "filePath",
+        "includeXmp",
+        "maxOutlineItems",
+        "outlineStart",
+        "responseFormat"
       ],
       "required": [
-        "file_path"
+        "filePath"
       ],
       "acceptsUnknownArgs": false
     },
     {
       "name": "inspect_fonts",
       "properties": [
-        "file_path",
-        "response_format"
+        "allowLargeFile",
+        "filePath",
+        "responseFormat"
       ],
       "required": [
-        "file_path"
+        "filePath"
+      ],
+      "acceptsUnknownArgs": false
+    },
+    {
+      "name": "inspect_form",
+      "properties": [
+        "allowLargeFile",
+        "filePath",
+        "responseFormat"
+      ],
+      "required": [
+        "filePath"
       ],
       "acceptsUnknownArgs": false
     },
     {
       "name": "inspect_signatures",
       "properties": [
-        "file_path",
-        "response_format"
+        "allowLargeFile",
+        "filePath",
+        "responseFormat"
       ],
       "required": [
-        "file_path"
+        "filePath"
       ],
       "acceptsUnknownArgs": false
     },
     {
       "name": "inspect_struct_parents",
       "properties": [
-        "file_path",
-        "response_format"
+        "allowLargeFile",
+        "filePath",
+        "responseFormat"
       ],
       "required": [
-        "file_path"
+        "filePath"
       ],
       "acceptsUnknownArgs": false
     },
     {
       "name": "inspect_structure",
       "properties": [
-        "file_path",
-        "response_format"
+        "allowLargeFile",
+        "filePath",
+        "responseFormat"
       ],
       "required": [
-        "file_path"
+        "filePath"
       ],
       "acceptsUnknownArgs": false
     },
     {
       "name": "inspect_tags",
       "properties": [
-        "file_path",
-        "response_format"
+        "allowLargeFile",
+        "filePath",
+        "responseFormat"
       ],
       "required": [
-        "file_path"
+        "filePath"
       ],
       "acceptsUnknownArgs": false
     },
     {
       "name": "locate_objects",
       "properties": [
-        "file_path",
-        "object_numbers",
-        "response_format"
+        "allowLargeFile",
+        "filePath",
+        "objectNumbers",
+        "responseFormat"
       ],
       "required": [
-        "file_path",
-        "object_numbers"
+        "filePath",
+        "objectNumbers"
       ],
       "acceptsUnknownArgs": false
     },
     {
       "name": "read_images",
       "properties": [
-        "file_path",
+        "allowLargeFile",
+        "filePath",
         "format",
-        "max_height",
-        "max_width",
+        "maxHeight",
+        "maxWidth",
         "pages",
         "quality"
       ],
       "required": [
-        "file_path"
+        "filePath"
       ],
       "acceptsUnknownArgs": false
     },
     {
       "name": "read_text",
       "properties": [
-        "compact_whitespace",
-        "file_path",
+        "allowLargeFile",
+        "compactWhitespace",
+        "filePath",
         "pages",
-        "response_format",
-        "split_columns"
+        "responseFormat",
+        "splitColumns"
       ],
       "required": [
-        "file_path"
+        "filePath"
       ],
       "acceptsUnknownArgs": false
     },
     {
       "name": "read_url",
       "properties": [
-        "compact_whitespace",
+        "compactWhitespace",
         "pages",
-        "response_format",
-        "split_columns",
+        "responseFormat",
+        "splitColumns",
         "url"
       ],
       "required": [
@@ -205,15 +232,16 @@
     {
       "name": "render_page",
       "properties": [
+        "allowLargeFile",
         "dpi",
-        "file_path",
+        "filePath",
         "format",
-        "max_width",
+        "maxWidth",
         "pages",
         "quality"
       ],
       "required": [
-        "file_path",
+        "filePath",
         "pages"
       ],
       "acceptsUnknownArgs": false
@@ -221,15 +249,16 @@
     {
       "name": "search_text",
       "properties": [
-        "context_chars",
-        "file_path",
-        "max_results",
+        "allowLargeFile",
+        "contextChars",
+        "filePath",
+        "maxResults",
         "pages",
         "query",
-        "response_format"
+        "responseFormat"
       ],
       "required": [
-        "file_path",
+        "filePath",
         "query"
       ],
       "acceptsUnknownArgs": false
@@ -237,16 +266,17 @@
     {
       "name": "summarize",
       "properties": [
-        "file_path",
-        "response_format"
+        "allowLargeFile",
+        "filePath",
+        "responseFormat"
       ],
       "required": [
-        "file_path"
+        "filePath"
       ],
       "acceptsUnknownArgs": false
     }
   ],
-  "errorCodesSource": "@shuji-bonji/pdf-reader-mcp@0.36.1 の dist/errors.d.ts（LawErrorCode）",
+  "errorCodesSource": "@shuji-bonji/pdf-reader-mcp@0.46.0 の dist/errors.d.ts（LawErrorCode）",
   "errorCodes": [
     "DOC_NOT_FOUND",
     "ENCRYPTED_PDF",

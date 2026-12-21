@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.21.5] - 2026-12-21
+
+### Changed
+
+- **`scripts/mcp-refs.config.json` の版**: pdf-reader-mcp 0.36.1 → 0.46.0。`mcp-snapshots/pdf-reader.json` を作り直しました。ツールは 19 → 20 で、`inspect_form` が増えました。code は 12 のままです
+- **pdf-reader-mcp の引数名を camelCase に直しました**: pdf-reader-mcp は 0.39.0 で引数名を snake_case から camelCase に変え（`file_path` → `filePath`、`split_columns` → `splitColumns`、`compact_whitespace` → `compactWhitespace` など）、0.41.0 からは古い名前を `INVALID_ARGUMENT` で拒みます。週 1 回の MCP drift（2026-12-21、npm の最新版 0.46.0 との突き合わせ）が「`extract_tables` に引数 `file_path` はありません」など 11 件で失敗したことへの対応です。`SKILL.md`・`workflows/tax-research.md`・`examples/invoice-registration.md`・`examples/error-recovery-patterns.md`・`docs/CITATION.md` の呼び出し例と説明を新しい名前にしました
+- **houki-nta-mcp の `next_actions[].example` を pdf-reader-mcp に渡すときの注意を足しました**: houki-nta-mcp 0.28.0 の `nta_inspect_pdf_meta` は、pdf-reader-mcp への呼び出し例を今も `{ file_path }`・`{ url, split_columns: 2 }` で返します。「`example` をそのまま渡す」と書いていた箇所（`SKILL.md` 鉄則 3、`workflows/tax-research.md` ステップ ⑦、`examples/` の 2 件）を、`filePath`・`splitColumns` に直してから渡す手順に変えました
+- **README の推奨バージョン**: pdf-reader-mcp を v0.46.0 以上にしました。v0.38.0 以下では文書の引数名を snake_case に読み替える必要があることを書きました
+- `node scripts/check-mcp-refs.mjs` は「問題はありません」（文書 13 件、呼び出し例 89 か所、ツール名 278 か所、code 195 か所、ERROR-CODES.md の行 22）。`node --test 'scripts/test/*.test.mjs'` は 19 件とも通りました
+
 ## [0.21.4] - 2026-12-15
 
 ### Changed

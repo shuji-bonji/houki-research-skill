@@ -154,13 +154,14 @@ v0.7.0 から `houki-egov-mcp` と `houki-nta-mcp` を `dependencies` に宣言�
 | ---------------------------------- | ---- | -------------- | ---------------------- | ------ |
 | `@shuji-bonji/houki-egov-mcp`      | 必須 | v0.21.2 以上   | v0.2.0                 | [npm](https://www.npmjs.com/package/@shuji-bonji/houki-egov-mcp) · [GitHub](https://github.com/shuji-bonji/houki-egov-mcp) |
 | `@shuji-bonji/houki-nta-mcp`       | 必須 | v0.27.1 以上   | v0.7.0（通達の手順は v0.11.0） | [npm](https://www.npmjs.com/package/@shuji-bonji/houki-nta-mcp) · [GitHub](https://github.com/shuji-bonji/houki-nta-mcp) |
-| `@shuji-bonji/pdf-reader-mcp`      | 任意 | v0.15.5 以上   | v0.4.0                 | [npm](https://www.npmjs.com/package/@shuji-bonji/pdf-reader-mcp) · [GitHub](https://github.com/shuji-bonji/pdf-reader-mcp) |
+| `@shuji-bonji/pdf-reader-mcp`      | 任意 | v0.46.0 以上   | v0.4.0                 | [npm](https://www.npmjs.com/package/@shuji-bonji/pdf-reader-mcp) · [GitHub](https://github.com/shuji-bonji/pdf-reader-mcp) |
 | `@shuji-bonji/houki-abbreviations` | 各 MCP に内蔵 | — | v0.3.0           | [npm](https://www.npmjs.com/package/@shuji-bonji/houki-abbreviations) · [GitHub](https://github.com/shuji-bonji/houki-abbreviations) |
 
 - 推奨バージョンは、Skill の文書と突き合わせた版です（`scripts/mcp-refs.config.json`）。この版以上なら、ツール名・引数名・エラーの `code` と手順が文書のとおりに動きます
 - 推奨より古い版でも Skill は動きますが、手順の一部が使えないか、エラーの `code` や応答の文が文書と違います。版ごとの違いは [`docs/NOTES.md`](docs/NOTES.md) にあります
 - marketplace 経由で install した場合、houki-egov-mcp と houki-nta-mcp は v0.7.0 から自動で入ります
 - `pdf-reader-mcp` は、添付 PDF を表として取るときに使います。無ければ、`nta_inspect_pdf_meta` が返すファイルのパス（`saved[].path`）か URL と、読み方（`layout_note`）を、使っている PDF 読み取りツールに渡します（v0.13.0）
+- Skill の文書は pdf-reader-mcp の引数を `filePath`・`splitColumns` のような camelCase で書いています。pdf-reader-mcp は v0.39.0 で引数名を snake_case（`file_path`・`split_columns`）から camelCase に変え、v0.41.0 からは古い名前を `INVALID_ARGUMENT` で拒みます。v0.38.0 以下を使う場合は、文書の引数名を snake_case に読み替えてください
 
 ### ローカル DB
 
