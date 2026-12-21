@@ -90,7 +90,7 @@
 //   [ { url: "...01.pdf", path: "/Users/me/.cache/houki-nta-mcp/files/kaisei/0025004-026/01.pdf", bytes: 226304, cached: false } ]
 // + next_actions:
 //   [
-//     { action: "pdf-reader-mcp:extract_tables", reason: "新旧対照表を表として取る。…", example: { file_path: "/Users/me/.cache/houki-nta-mcp/files/kaisei/0025004-026/01.pdf" } },
+//     { action: "pdf-reader-mcp:extract_tables", reason: "新旧対照表を表として取る。…", example: { filePath: "/Users/me/.cache/houki-nta-mcp/files/kaisei/0025004-026/01.pdf" } },
 //     { action: "read_pdf", reason: "pdf-reader-mcp が無いときは、使っている PDF 読み取りツールに url（save: true で保存したときは path）を渡す。…", example: { url: "...01.pdf", path: "/Users/me/.cache/houki-nta-mcp/files/kaisei/0025004-026/01.pdf" } }
 //   ]
 ```
@@ -99,7 +99,7 @@
 
 ### ステップ ⑦: 新旧対照表 PDF を表として取る
 
-pdf-reader-mcp があるので、`next_actions[0].example` を `extract_tables` に渡す。houki-nta-mcp v0.28.0 の `example` は引数名が `file_path` のままで、pdf-reader-mcp v0.41.0 以上はこれを `INVALID_ARGUMENT` で拒むので、`filePath` に直して渡す:
+pdf-reader-mcp があるので、`next_actions[0].example`（`{ filePath }`）の引数名を変えずに `extract_tables` に渡す。ここでは 1 ページ目だけを取るので `pages` を足している（houki-nta-mcp v0.28.1 以上。v0.28.0 以下の `example` は引数名が `file_path` のままなので `filePath` に直す）。pdf-reader-mcp v0.35.0 以上は設定したフォルダーの中のファイルしか読まないので、`~/.cache/houki-nta-mcp/files` を `PDF_INPUT_DIRS`（plugin で入れたときは `~/.config/pdf-agent-stack/config.json` の `inputDirs`）に入れておく:
 
 ```jsonc
 {

@@ -61,7 +61,7 @@ flowchart LR
 
 | code | 意味 | houki-egov-mcp | houki-nta-mcp | pdf-reader-mcp |
 | --- | --- | --- | --- | --- |
-| `INVALID_ARGUMENT` | 引数が tools/list の inputSchema に合わない、または値の形がツールの受け付ける形でない。`detail.issues[]` に `{ path, message }` が入る。houki-egov-mcp v0.18.0 以上では、e-Gov が時点 `at` を受け付けないとき（2017-04-01 より前。`path: "at"`、`hint` に e-Gov の文）、外した引数 `domain` を `search_law` / `search_fulltext` に渡したとき、`law_type` に `ImperialOrdinance` を渡したとき（勅令は `ImperialOrder`）もこの code。houki-nta-mcp v0.24.0 以上では `nta_search_qa` に `domain` を渡したときも同じ | ○ | ○ | ○ |
+| `INVALID_ARGUMENT` | 引数が tools/list の inputSchema に合わない、または値の形がツールの受け付ける形でない。`detail.issues[]` に `{ path, message }` が入る。houki-egov-mcp v0.18.0 以上では、e-Gov が時点 `at` を受け付けないとき（2017-04-01 より前。`path: "at"`、`hint` に e-Gov の文）、外した引数 `domain` を `search_law` / `search_fulltext` に渡したとき、`law_type` に `ImperialOrdinance` を渡したとき（勅令は `ImperialOrder`）もこの code。houki-nta-mcp v0.24.0 以上では `nta_search_qa` に `domain` を渡したときも同じ。pdf-reader-mcp v0.35.0 以上では、読めるフォルダーの設定が無いとき（`detail.reason: "LOCATIONS_NOT_SET"`）と、`filePath` がそのフォルダーの外にあるとき（`detail.reason: "OUTSIDE_LOCATIONS"`）もこの code で、`detail.issues` は付かない。この 2 つは引数を直しても通らない（[`ERROR-HANDLING.md`](ERROR-HANDLING.md) の `INVALID_ARGUMENT` の節） | ○ | ○ | ○ |
 | `INVALID_ARTICLE_NUM` | 条番号・号番号の書き方が受け付ける形でない | ○ | | |
 | `UNKNOWN_TOOL` | 存在しないツール名を呼んだ | ○ | ○ | |
 | `OUT_OF_SCOPE` | このサーバーの管轄でない資料を求めた（別の MCP で取る）。houki-egov-mcp では、法令名を受け取るツール、`search_law`（v0.16.0 以上）、`search_fulltext`（v0.18.0 以上。`keyword` 全体が管轄外の略称のとき）が返す | ○ | ○ | |

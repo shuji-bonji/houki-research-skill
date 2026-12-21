@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.21.6] - 2026-12-21
+
+閉じる Issue: #38・#39
+
+### Changed
+
+- **`scripts/mcp-refs.config.json` の版**: houki-egov-mcp 0.21.2 → 0.22.1、houki-nta-mcp 0.27.1 → 0.28.1。`mcp-snapshots/` を作り直しました。houki-egov-mcp は `get_law` に引数 `appendix` が増えました（ツール 14・code 14 のまま）。houki-nta-mcp は `version` と `errorCodesSource` の URL だけです（ツール 14・code 12 のまま）。README の推奨バージョンも同じ版にしました
+- **houki-nta-mcp 0.28.1 の `next_actions[].example` をそのまま渡す手順にしました**（#39）: houki-nta-mcp 0.28.1 の `nta_inspect_pdf_meta` は、pdf-reader-mcp への呼び出し例を `{ filePath }`・`{ url, splitColumns: 2 }` で返します。0.21.5 で入れた「`file_path` / `split_columns` を直してから渡す」手順を、0.28.0 以下のときの扱いとして残し、0.28.1 以上ではそのまま渡すと書きました（`SKILL.md` 鉄則 3 の図と手順 3、`workflows/tax-research.md` ステップ ⑦、`examples/invoice-registration.md` ステップ ⑥・⑦、`examples/error-recovery-patterns.md`）。`examples/invoice-registration.md` の応答の例は 0.28.1 の `{ filePath }` にしました
+- **pdf-reader-mcp の読めるフォルダーの設定を書きました**（#38）: pdf-reader-mcp 0.35.0 以上は、`PDF_INPUT_DIRS`（または `~/.config/pdf-agent-stack/config.json` の `inputDirs`）に設定したフォルダーの中のファイルしか読みません。設定が無いと、`nta_inspect_pdf_meta { save: true }` で保存した PDF の `filePath` を `INVALID_ARGUMENT`（`detail.reason: "LOCATIONS_NOT_SET"`）で拒みます。これまで Skill はこの拒否を「引数を直して呼び直す。ユーザーに見せない」と扱っていたため、引数を直し続けるか、ユーザーに伝えずに `read_url` に切り替えることになっていました
+  - README の「前提となる MCP 群」に、houki-nta-mcp の保存先（既定は `~/.cache/houki-nta-mcp/files`）を `PDF_INPUT_DIRS` か config.json の `inputDirs` に入れる設定を足しました
+  - `SKILL.md` 鉄則 3 の手順 3 と `workflows/tax-research.md` ステップ ⑦ に、この設定と、拒まれたときの扱いを足しました
+  - `docs/ERROR-HANDLING.md` の `INVALID_ARGUMENT` の節に、`detail.reason` が `LOCATIONS_NOT_SET` / `OUTSIDE_LOCATIONS` のときの扱いを分けて書きました。別のパスを探さずにユーザーに設定を頼み、その間は `read_url` で URL のまま読み、表として取れなかったことを citation に書きます。`SKILL.md` のエラー表と `docs/ERROR-CODES.md` の `INVALID_ARGUMENT` の行にも同じ区別を足しました
+- **houki-egov-mcp 0.22.0・0.22.1 の DB の入れ直しの案内**: 0.22.0 で前文と附則の別表・様式・付録を取り込むようになり、0.22.1 で取り込んだ字を XML の順に並べるようになりました。どちらも `--bulk-download-everything` での入れ直しが 1 回要ります。README の「ローカル DB」と `SKILL.md` の「利用前提」に、入れ直しのことと、`search_fulltext` の `ingest.outdated` の読み方を書きました。`SKILL.md` の「どの版の houki-egov-mcp で取り込んだかは応答からは分からない」は 0.21.2 以下のことにしました
+- **`docs/NOTES.md`**: houki-egov-mcp の v0.22.1・v0.22.0、houki-nta-mcp の v0.28.1・v0.28.0 の節を足しました
+- `node scripts/check-mcp-refs.mjs` は「問題はありません」（文書 13 件、呼び出し例 94 か所、ツール名 279 か所、code 204 か所、ERROR-CODES.md の行 22）。`node --test 'scripts/test/*.test.mjs'` は 19 件とも通りました
+
 ## [0.21.5] - 2026-12-21
 
 ### Changed

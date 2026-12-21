@@ -34,11 +34,32 @@ flowchart TB
 | 原因               | LLM 自身の引数の組み立てミス                                               |
 | Skill の振る舞い   | `detail.issues[].path` でどの引数かを特定し、`tools/list` の `inputSchema` に合わせて直して再呼び出しする。`issues` が無い MCP では `hint` を読む |
 | ユーザーに見せるか | 通常は見せない (内部で解決)                                                |
-| 例外               | ユーザーの自然文が曖昧で引数を組めない場合は、ユーザーに何が必要か質問する |
+| 例外               | ユーザーの自然文が曖昧で引数を組めない場合は、ユーザーに何が必要か質問する。pdf-reader-mcp がファイルの場所を理由に拒んだとき（下の「pdf-reader-mcp がファイルの場所を理由に拒んだとき」）は、ユーザーに設定を頼む |
 
 houki-egov-mcp v0.18.0 以上は、e-Gov が時点 `at` を受け付けない（2017-04-01 より前の時点）ときも `INVALID_ARGUMENT`（`detail.issues[0].path: "at"`、`hint` に e-Gov の文）を返す。引数の組み立ての誤りではなく、e-Gov が古い時点の法令本文を持っていないことによる。`at` を変えて呼び直しても求めた時点の本文は取れないので、e-Gov で取れるのは 2017-04-01 以降の時点だけであることをユーザーに伝える。v0.17.x は同じ場面で `SOURCE_API_ERROR`（`retryable: false`）だった。
 
 外した引数を渡したときも `INVALID_ARGUMENT` になる。houki-egov-mcp v0.18.0 以上の `search_law` / `search_fulltext` の `domain`、houki-nta-mcp v0.24.0 以上の `nta_search_qa` の `domain` がこれに当たる。`domain` を外して呼び直す（`nta_search_qa` の税目は `topic` で絞る）。`search_law` / `search_fulltext` の `law_type` で勅令を絞るときは `ImperialOrder` を渡す（`ImperialOrdinance` は houki-egov-mcp v0.18.0 以上で `INVALID_ARGUMENT`）。
+
+#### pdf-reader-mcp がファイルの場所を理由に拒んだとき（`detail.reason` が `LOCATIONS_NOT_SET` / `OUTSIDE_LOCATIONS`）
+
+pdf-reader-mcp v0.35.0 以上は、利用者が設定したフォルダーの中のファイルしか読まない。`filePath` を受け取るツール（`extract_tables` / `read_text` / `summarize` など）は、次の 2 つの場面で `INVALID_ARGUMENT` を返す。`detail.issues` と `next_actions` は付かず、`detail` に `reason`・`argument`・`path`・`inputDirs` が入る。
+
+| `detail.reason` | 場面 |
+| --- | --- |
+| `LOCATIONS_NOT_SET` | 読めるフォルダーが 1 つも設定されていない（`detail.inputDirs` が空）。`filePath` を受け取るツールはすべて拒まれる |
+| `OUTSIDE_LOCATIONS` | `filePath` が、設定したフォルダーの外にある |
+
+どちらも LLM の引数の誤りではなく、利用者の環境の設定による。引数を直して呼び直しても通らず、pdf-reader-mcp の `hint` も別のパスを探さずにユーザーに設定を頼むよう求めているので、上の表の「ユーザーに見せない」の例外として扱う。
+
+1. 別のパスを探したり、ファイルを別の場所に写したりしない
+2. ユーザーに設定を頼む。houki-nta-mcp の `nta_inspect_pdf_meta { save: true }` で保存した PDF なら、保存先のフォルダー（既定は `~/.cache/houki-nta-mcp/files`。`HOUKI_NTA_FILES_DIR` で変えられる。実際の場所は `saved[].path` で確かめる）を、次のどちらかに入れてもらう
+   - MCP サーバーの `env` の `PDF_INPUT_DIRS`（絶対パス。複数なら `:` で区切る。Windows は `;`）。設定した後は MCP クライアントの再起動が要る
+   - `~/.config/pdf-agent-stack/config.json` の `inputDirs`（`{ "inputDirs": ["/Users/me/.cache/houki-nta-mcp/files"] }`）。plugin で入れた pdf-reader-mcp には環境変数が渡らないので、こちらを使う。呼び出しのたびに読み直されるので再起動は要らない。pdf-verify-mcp・pdf-writer-mcp と同じファイルを使う
+   - どちらも、存在しないフォルダーは無視される。保存先が無ければ、先に `save: true` を 1 回呼んで作ってから設定する
+3. 設定を待つ間は、`next_actions` の `read_url { url, splitColumns: 2 }`（新旧対照表）か `read_url { url }` で URL のまま読む。`read_url` はこの設定に関係なく動くが、本文を返すだけで表としては取れない
+4. citation には、pdf-reader-mcp の設定が無いため表として取れず `read_url` で本文として読んだことを書く
+
+pdf-reader-mcp v0.34.x 以下はこの拒否をしない（プロセスが読める `.pdf` は全部読む）。相対パスを渡して、どのフォルダーにも見つからないときは `INVALID_ARGUMENT` ではなく `DOC_NOT_FOUND`（`detail.reason: "NOT_FOUND_IN_LOCATIONS"`）になる。
 
 ### `LAW_NOT_FOUND` / `ARTICLE_NOT_FOUND` / `TSUTATSU_NOT_FOUND` / `DOC_NOT_FOUND`
 

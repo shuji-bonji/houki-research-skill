@@ -4,6 +4,22 @@
 
 ## houki-egov-mcp
 
+### v0.22.1 — 取り込んだ字の並び
+
+- 一括ダウンロードの取り込みで、本文の字を XML に書かれた順に並べます。v0.22.0 以前は、号と表が交互に並ぶ別表で「号、号、表、表」の順になり、文の途中に引用の表がある改正規定で引用の字が文の前に移って（`第二条中「表Ｃ」を削る。` が `表Ｃ第二条中「」を削る。`）、DB に入りました
+- 取り込みの版（`INGEST_VERSION`）が 4 から 5 になります。v0.22.0 で作った DB を引くと、`search_fulltext` の `ingest` が `{ db_version: 4, current_version: 5, outdated: true }` になり、`note`・`next_actions` と `--status` の `[WARN]` が入れ直しを案内します。`--bulk-download-everything` を 1 回実行してください
+- 語の検索の当たり外れは変わりません（字は全部入っていたため）。変わるのは `snippet` の字の並びです
+- v0.22.1 で作った DB は v0.22.0 でも引けます（案内は出ません）
+
+### v0.22.0 — 前文と附則の別表・様式・付録
+
+- 一括ダウンロードで、前文と、附則の別表・様式・付録、本則の書式・付録も取り込みます。`search_fulltext` は前文を `article_num: "前文"`、附則の別表類を `附則(<n>) 別表(<m>)` で返します。v0.21.2 以前に作った DB では、これらの語は当たりません
+- `search_fulltext` の `source: "bulk"` の応答に、常に `ingest`（`db_version`・`current_version`・`outdated`）が入ります。v0.21.2 以前に作った DB は `{ db_version: null, current_version: 4, outdated: true }` で、結果に加えて `note` と `next_actions`（`bulk_download_everything`）が入れ直しを案内します。`--status` も `[WARN]` の 1 行を出します。DB のスキーマの版（3）は変わらないので、DB はそのまま開けます
+- `get_toc` の応答に `preamble`（前文の段落の数か `null`）が付き、前文がある法令は `markdown` の目次の最初に `- 前文` の行が入ります。附則ごとに `appendices`（`index`・`tag`・`title`・`related_article`）が付きます
+- `get_law` が `article: "前文"` で前文を、`suppl_index` と新しい引数 `appendix`（1 以上の整数）で附則の別表・様式・付録を 1 つ返します。v0.21.2 以前は、`article: "前文"` が `INVALID_ARTICLE_NUM`、`appendix` が `INVALID_ARGUMENT` です
+- `get_law_range` の `suppl_index` の範囲で、条（または項）の後に附則の別表類が入り、`range.appendices` に一覧が付きます
+- v0.22.0 の DB は v0.21.2 以前でも引けますが、前文の行は `Preamble`、附則の別表の行は `附則(1) Appendix1` と表示されます
+
 ### v0.21.2 — `get_law` などが返す条文のルビ
 
 - `get_law`・`get_law_range`・`get_toc` の `markdown` と見出し、`verify_citations` の条の見出しに、ルビ（振り仮名）の読みと傍点が入りません（刑法 62 条が `（幇助）`、`正犯を幇助した者は、従犯とする。`）。v0.21.1 以前は、読みが字のすぐ後ろに入ります（`（幇ほう助）`）
@@ -80,6 +96,17 @@
 - Skill は動きますが、この文書に書いた手順の多くが使えません
 
 ## houki-nta-mcp
+
+### v0.28.1 — `nta_inspect_pdf_meta` の `next_actions[].example` の引数名
+
+- pdf-reader-mcp への呼び出し例が、pdf-reader-mcp v0.39.0 以上の引数名になります。保存した PDF は `{ filePath }`、保存していない新旧対照表は `{ url, splitColumns: 2 }` です。そのまま pdf-reader-mcp に渡せます
+- v0.28.0 以下は `{ file_path }` / `{ url, split_columns: 2 }` を返します。pdf-reader-mcp v0.41.0 以上はこの名前を `INVALID_ARGUMENT` で拒むので、`filePath` / `splitColumns` に直してから渡してください
+- v0.28.1 以上の例は、pdf-reader-mcp v0.38.0 以下には渡せません（新しい名前を受け取らないため）。pdf-reader-mcp を v0.39.0 以上にしてください
+
+### v0.28.0 — 配信網に拒否された取得（CLI）
+
+- `--health-check` と `--check-baseline-drift` は、国税庁サイトへの取得が HTTP 403 で応答の `server` が `CloudFront` のとき、配信網に拒否された取得（`blocked`）として扱います。`--strict` では、拒否だけのとき終了コード 2 で終わります（v0.27.1 以前は 1）
+- ツールの応答は変わりません。Skill の手順の変更はありません
 
 ### v0.27.1 — `nta_get_tsutatsu` の `ARTICLE_NOT_FOUND` の案内
 

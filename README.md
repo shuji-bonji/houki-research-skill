@@ -152,8 +152,8 @@ v0.7.0 から `houki-egov-mcp` と `houki-nta-mcp` を `dependencies` に宣言�
 
 | MCP / パッケージ                   | 要否 | 推奨バージョン | 動作する最低バージョン | リンク |
 | ---------------------------------- | ---- | -------------- | ---------------------- | ------ |
-| `@shuji-bonji/houki-egov-mcp`      | 必須 | v0.21.2 以上   | v0.2.0                 | [npm](https://www.npmjs.com/package/@shuji-bonji/houki-egov-mcp) · [GitHub](https://github.com/shuji-bonji/houki-egov-mcp) |
-| `@shuji-bonji/houki-nta-mcp`       | 必須 | v0.27.1 以上   | v0.7.0（通達の手順は v0.11.0） | [npm](https://www.npmjs.com/package/@shuji-bonji/houki-nta-mcp) · [GitHub](https://github.com/shuji-bonji/houki-nta-mcp) |
+| `@shuji-bonji/houki-egov-mcp`      | 必須 | v0.22.1 以上   | v0.2.0                 | [npm](https://www.npmjs.com/package/@shuji-bonji/houki-egov-mcp) · [GitHub](https://github.com/shuji-bonji/houki-egov-mcp) |
+| `@shuji-bonji/houki-nta-mcp`       | 必須 | v0.28.1 以上   | v0.7.0（通達の手順は v0.11.0） | [npm](https://www.npmjs.com/package/@shuji-bonji/houki-nta-mcp) · [GitHub](https://github.com/shuji-bonji/houki-nta-mcp) |
 | `@shuji-bonji/pdf-reader-mcp`      | 任意 | v0.46.0 以上   | v0.4.0                 | [npm](https://www.npmjs.com/package/@shuji-bonji/pdf-reader-mcp) · [GitHub](https://github.com/shuji-bonji/pdf-reader-mcp) |
 | `@shuji-bonji/houki-abbreviations` | 各 MCP に内蔵 | — | v0.3.0           | [npm](https://www.npmjs.com/package/@shuji-bonji/houki-abbreviations) · [GitHub](https://github.com/shuji-bonji/houki-abbreviations) |
 
@@ -161,7 +161,12 @@ v0.7.0 から `houki-egov-mcp` と `houki-nta-mcp` を `dependencies` に宣言�
 - 推奨より古い版でも Skill は動きますが、手順の一部が使えないか、エラーの `code` や応答の文が文書と違います。版ごとの違いは [`docs/NOTES.md`](docs/NOTES.md) にあります
 - marketplace 経由で install した場合、houki-egov-mcp と houki-nta-mcp は v0.7.0 から自動で入ります
 - `pdf-reader-mcp` は、添付 PDF を表として取るときに使います。無ければ、`nta_inspect_pdf_meta` が返すファイルのパス（`saved[].path`）か URL と、読み方（`layout_note`）を、使っている PDF 読み取りツールに渡します（v0.13.0）
-- Skill の文書は pdf-reader-mcp の引数を `filePath`・`splitColumns` のような camelCase で書いています。pdf-reader-mcp は v0.39.0 で引数名を snake_case（`file_path`・`split_columns`）から camelCase に変え、v0.41.0 からは古い名前を `INVALID_ARGUMENT` で拒みます。v0.38.0 以下を使う場合は、文書の引数名を snake_case に読み替えてください
+- Skill の文書は pdf-reader-mcp の引数を `filePath`・`splitColumns` のような camelCase で書いています。pdf-reader-mcp は v0.39.0 で引数名を snake_case（`file_path`・`split_columns`）から camelCase に変え、v0.41.0 からは古い名前を `INVALID_ARGUMENT` で拒みます。v0.38.0 以下を使う場合は、文書の引数名を snake_case に読み替えてください。houki-nta-mcp v0.28.1 以上が返す pdf-reader-mcp の呼び出し例も camelCase なので、pdf-reader-mcp v0.38.0 以下には渡せません
+- pdf-reader-mcp v0.35.0 以上は、設定したフォルダーの中の PDF しか読みません。houki-nta-mcp が保存した添付 PDF（既定は `~/.cache/houki-nta-mcp/files`、`HOUKI_NTA_FILES_DIR` で変更）を表として取るには、このフォルダーを pdf-reader-mcp の `PDF_INPUT_DIRS`（MCP サーバーの `env`）か、`~/.config/pdf-agent-stack/config.json` の `inputDirs` に入れてください。plugin で入れた pdf-reader-mcp には環境変数が渡らないので、config.json を使います。設定が無いと、保存した PDF は `INVALID_ARGUMENT`（`detail.reason: "LOCATIONS_NOT_SET"`）で拒まれ、Skill は URL のまま本文として読みます（表としては取れません）。存在しないフォルダーは無視されるので、先に `nta_inspect_pdf_meta { save: true }` を 1 回呼ぶか、フォルダーを作ってから設定してください
+
+```json
+{ "inputDirs": ["/Users/me/.cache/houki-nta-mcp/files"] }
+```
 
 ### ローカル DB
 
@@ -169,6 +174,7 @@ v0.7.0 から `houki-egov-mcp` と `houki-nta-mcp` を `dependencies` に宣言�
 
 - houki-egov-mcp を v0.18.x 以前から v0.19.0 以上に上げたら、`npx -y @shuji-bonji/houki-egov-mcp@latest --bulk-download-everything` で DB を作り直してください。作り直した DB を v0.18.x 以前で開くと全テーブルが消えます（[詳細](docs/NOTES.md#houki-egov-mcp)）
 - houki-egov-mcp を v0.21.0 以前から v0.21.1 以上に上げたら、同じコマンドを 1 回実行して全件を入れ直してください。v0.21.0 以前に作った DB は、ルビ（振り仮名）の付く字が条の見出し・本文の先頭に移っていて、`search_fulltext` で `幇助`・`心裡留保` などの語が当たりません。`--sync` では全体は直りません（[詳細](docs/NOTES.md#houki-egov-mcp)）
+- houki-egov-mcp を v0.22.0 以上に上げたら、同じコマンドを 1 回実行して全件を入れ直してください。v0.22.0 で前文と附則の別表・様式・付録を取り込むようになり、v0.22.1 で取り込んだ字を XML に書かれた順に並べるようになりました。入れ直すまでは、`search_fulltext` の応答の `ingest.outdated` が `true` になり、`note` と `--status` の `[WARN]` が入れ直しを案内します（[詳細](docs/NOTES.md#houki-egov-mcp)）
 - houki-nta-mcp を v0.23.x 以前から v0.24.0 以上に上げたときは、DB は最初に開いたときに移行されます。取り込み直しは要りません。v0.23.x 以前に戻すときは、`HOUKI_NTA_DB_PATH` で別の DB ファイルを指してください（[詳細](docs/NOTES.md#houki-nta-mcp)）
 - 案内のコマンドは `npx -y @shuji-bonji/<パッケージ>@latest <フラグ>` の形です（houki-egov-mcp v0.20.0・houki-nta-mcp v0.25.0 以上）。この README と Skill の文書でフラグだけを書いているところ（`--bulk-download-everything` など）も、この形で実行してください
 - 投入したはずなのに「DB に入っていません」と返るときは、投入したシェルで `--status` を実行し、表示される DB のパスを応答の `note` / `hint` のパスと比べてください。手順は [`docs/ERROR-HANDLING.md`](skills/houki-research/docs/ERROR-HANDLING.md) の「MCP サーバーが開いている DB を確かめる」にあります

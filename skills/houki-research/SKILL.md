@@ -180,7 +180,7 @@ flowchart TB
   rs -->|tables| reader{"pdf-reader-mcp はあるか"}
   rs -->|text| reader
   rs -->|sample| reader
-  reader -->|ある| na["next_actions[].example を渡す<br/>（action の後ろの tool 名。保存済みなら filePath、未保存なら url。<br/>houki-nta-mcp v0.28.0 以下の file_path / split_columns は filePath / splitColumns に直す）"]
+  reader -->|ある| na["next_actions[].example を渡す<br/>（action の後ろの tool 名。保存済みなら filePath、未保存なら url。<br/>houki-nta-mcp v0.28.1 以上はそのまま。v0.28.0 以下の file_path / split_columns は filePath / splitColumns に直す。<br/>filePath は pdf-reader-mcp の読めるフォルダーの中に限る）"]
   reader -->|ない| other["saved[].path（無ければ url）を、使っている PDF 読み取りツールに渡す<br/>layout_note のとおりに読む（tables なら表として、取れなければ左右 2 列で）"]
   na --> cmp{"kind は comparison か"}
   other --> cmp
@@ -193,7 +193,8 @@ flowchart TB
 
 1. `nta_inspect_pdf_meta` を呼ぶ。改正点だけが要るなら `kind: "comparison"`。改正通達（kaisei）で「別紙1」「別紙2」とだけ題した PDF は本文の新旧対照表であることが多く、houki-nta-mcp v0.20.0 以上は `comparison` として返す（v0.19.x は `attachment` になるので、`kind` を付けずに全件を見て別紙も読む）。`kind: "comparison"` が 0 件で `note` に「kind="attachment" の別紙も読んでください」とあれば、`kind: "attachment"` で呼び直す。表として取りたい（`read_strategy` が `tables` の PDF がある）なら `save: true` を付ける。pdf-reader-mcp の `extract_tables` / `read_text` はローカルファイル（`filePath`）しか受け取らず、`read_url` は URL のまま本文を返すだけで表としては取れない
 2. 応答の `attachedPdfs[]` を見る。`read_strategy` は `tables`（表として取る。新旧対照表・別紙）/ `text`（本文として読む。Q&A・参考資料・通知）/ `sample`（先頭を見て決める。種別不明）。`layout_note` に紙面の組み方が書いてある。この 2 つは道具の名前を含まないので、どの読み手でも使える
-3. pdf-reader-mcp があるなら、`next_actions` の `action` が `pdf-reader-mcp:<tool>` の件の `example` を、その tool に渡す（`example` は引数だけで、`mcp` / `tool` は入っていない）。保存済みなら `extract_tables` / `read_text` / `summarize` に `filePath`、未保存なら `read_url` に `url`（新旧対照表は `splitColumns: 2` 付き）。houki-nta-mcp v0.28.0 以下の `example` は引数名が `file_path` / `split_columns` のままで、pdf-reader-mcp v0.41.0 以上はこの名前を `INVALID_ARGUMENT` で拒むので、`filePath` / `splitColumns` に直してから渡す。拒まれた場合も、その応答の `next_actions[0].example` に新しい名前の引数が入っているので、それを渡せば読める。pdf-reader-mcp v0.38.0 以下は逆に旧名しか受け取らない（v0.39.0・v0.40.0 はどちらも受け取る）
+3. pdf-reader-mcp があるなら、`next_actions` の `action` が `pdf-reader-mcp:<tool>` の件の `example` を、その tool に渡す（`example` は引数だけで、`mcp` / `tool` は入っていない）。保存済みなら `extract_tables` / `read_text` / `summarize` に `filePath`、未保存なら `read_url` に `url`（新旧対照表は `splitColumns: 2` 付き）。houki-nta-mcp v0.28.1 以上の `example` は pdf-reader-mcp v0.39.0 以上の引数名（`filePath` / `splitColumns`）で返るので、そのまま渡す。houki-nta-mcp v0.28.0 以下の `example` は引数名が `file_path` / `split_columns` のままで、pdf-reader-mcp v0.41.0 以上はこの名前を `INVALID_ARGUMENT` で拒むので、`filePath` / `splitColumns` に直してから渡す。拒まれた場合も、その応答の `next_actions[0].example` に新しい名前の引数が入っているので、それを渡せば読める。pdf-reader-mcp v0.38.0 以下は逆に旧名しか受け取らず、houki-nta-mcp v0.28.1 以上の `example` を拒む（v0.39.0・v0.40.0 はどちらも受け取る）
+   - pdf-reader-mcp v0.35.0 以上は、利用者が設定したフォルダー（`PDF_INPUT_DIRS`、または `~/.config/pdf-agent-stack/config.json` の `inputDirs`）の中のファイルしか読まない。保存した PDF を読むには、houki-nta-mcp の保存先（既定は `~/.cache/houki-nta-mcp/files`。`HOUKI_NTA_FILES_DIR` で変えられる。実際の場所は `saved[].path` で確かめる）がこのフォルダーに入っている必要がある。設定が無いと `INVALID_ARGUMENT`（`detail.reason: "LOCATIONS_NOT_SET"`）、保存先がフォルダーの外なら `INVALID_ARGUMENT`（`detail.reason: "OUTSIDE_LOCATIONS"`）で拒まれる。この 2 つは引数を直しても通らないので、ユーザーに設定を頼み、その間は `read_url { url, splitColumns: 2 }` で URL のまま読む（[`docs/ERROR-HANDLING.md`](docs/ERROR-HANDLING.md) の `INVALID_ARGUMENT` の節）。`read_url` はこの設定に関係なく動く
 4. pdf-reader-mcp が無いなら、`next_actions` の最後の `read_pdf` の `example`（`url`、保存済みなら `path` も）を、使っている PDF 読み取りツールに渡す。Claude Code なら `Read` に `path` を渡せる。`layout_note` のとおりに読む
 5. `saved[].error` が付いた PDF は保存できていない（`HTTP 404`、`PDF ではありません（Content-Type: text/html）` など）。その PDF は `url` のまま読む。`note` に件数が出る
 
@@ -267,6 +268,7 @@ houki-nta-mcp が v0.16.x 以前だと `index_status` は付かない。その�
 | `SOURCE_RATE_LIMITED`                   | 当該セッションで同種呼び出しを停止         |
 | `INVALID_PDF` / `ENCRYPTED_PDF`         | HTML 版や別添付に切替、citation に注記     |
 | `INVALID_ARGUMENT`                      | `detail.issues[].path` の引数を直して呼び直す。ユーザーに見せない |
+| pdf-reader-mcp の `INVALID_ARGUMENT` で `detail.reason` が `LOCATIONS_NOT_SET` / `OUTSIDE_LOCATIONS` | 読めるフォルダーの設定が無いか、ファイルがその外にある (pdf-reader-mcp v0.35.0 以上)。引数を直しても通らない。別のパスを探さず、`PDF_INPUT_DIRS` か `inputDirs` の設定をユーザーに頼み、その間は `read_url` で URL のまま読む。表として取れなかったことを citation に書く ([`docs/ERROR-HANDLING.md`](docs/ERROR-HANDLING.md) の `INVALID_ARGUMENT` の節) |
 | `verify_citations` の件ごとの `not_found` / `ambiguous` | ツール全体のエラーではない。`results[]` の件ごとに扱う ([`docs/CITATION.md`](docs/CITATION.md#引用を書き出す前に確かめる-verify_citations))。`not_found` の引用は citation から外し、`ambiguous` は `candidates[]` から選び直す |
 
 ## 利用する MCP ファミリー
@@ -342,7 +344,8 @@ MCP を組み込む開発者は問いを投げる利用者ではなく、契約�
 - **`houki-egov-mcp` / `houki-nta-mcp`** が Claude Desktop / Claude Code に登録済みであること。`pdf-reader-mcp` は添付 PDF を表として取るときに使うが、無くても手元の PDF 読み取りツールで代わりになる (鉄則 3 の「添付 PDF に当たったら」)
 - houki-nta-mcp の bulk DL (`--bulk-download-everything`) が初回完了済みであること
 - houki-egov-mcp の `search_fulltext` で条文本文を探すなら、houki-egov-mcp の bulk DL (`--bulk-download-everything`、全件の zip 約 290 MB) が済んでいること。houki-egov-mcp v0.19.0 で DB の版が 3 になり、v0.18.x 以前に作った DB は使えない。v0.19.0 以上の `--bulk-download-everything` で作り直す。作り直した DB を v0.18.x 以前の houki-egov-mcp で開くと全テーブルが消えるので、作り直した後は CLI と MCP サーバー (plugin) の版を v0.19.0 以上にそろえる
-- houki-egov-mcp v0.21.0 以前に作った DB は、ルビ (振り仮名) の付く字が条の見出し・本文の先頭に移っていて、`search_fulltext` で `幇助`・`心裡留保` などの語が当たらない。v0.21.1 以上の `--bulk-download-everything` を 1 回実行して全件を入れ直す (`--sync` では全体は直らない)。ルビの付きそうな語 (常用漢字でない字を含む語) で 0 件のときは、「その語を含む条は無い」と決めず、DB が入れ直し前である可能性をユーザーに伝える。全件を取り込んだ日時は `freshness.last_full_dl_at` に入るが、どの版の houki-egov-mcp で取り込んだかは応答からは分からない
+- houki-egov-mcp v0.21.0 以前に作った DB は、ルビ (振り仮名) の付く字が条の見出し・本文の先頭に移っていて、`search_fulltext` で `幇助`・`心裡留保` などの語が当たらない。v0.21.1 以上の `--bulk-download-everything` を 1 回実行して全件を入れ直す (`--sync` では全体は直らない)。ルビの付きそうな語 (常用漢字でない字を含む語) で 0 件のときは、「その語を含む条は無い」と決めず、DB が入れ直し前である可能性をユーザーに伝える。全件を取り込んだ日時は `freshness.last_full_dl_at` に入る。houki-egov-mcp v0.21.2 以下では、どの版の houki-egov-mcp で取り込んだかは応答からは分からない
+- houki-egov-mcp v0.22.0 以上の `search_fulltext` は、`source: "bulk"` の応答に `ingest`（`db_version`・`current_version`・`outdated`）を入れる。`outdated: true` は、使っている houki-egov-mcp より前の取り込み方で作った DB であること（v0.22.0 は前文と附則の別表類を取り込み、v0.22.1 は字を XML の順に並べ直した）を表す。結果はそのまま使えるが、前文・附則の別表類の語が当たらないことや `snippet` の字の並びが違うことがあるので、`note` と `next_actions` の `--bulk-download-everything` をユーザーに伝える。`--status` も同じ場面で `[WARN]` の 1 行を出す
 - houki-nta-mcp v0.24.0 で DB の版が 12 になった。v0.23.x 以前で作った DB は、v0.24.0 の CLI かツールが最初に開いたときに行を保ったまま移行されるので、取り込み直しは要らない。移行した DB を v0.23.x 以前の houki-nta-mcp で開くと全テーブルが消えて作り直されるので、v0.23.x 以前に戻すときは `HOUKI_NTA_DB_PATH` で別の DB ファイルを指す
 - houki-egov-mcp v0.20.0・houki-nta-mcp v0.25.0 以上では、応答と CLI が案内するコマンドは `npx -y @shuji-bonji/<パッケージ>@latest <フラグ>` の形 (環境変数で DB の場所を決めて起動したときは、同じ変数が前に付く)。この Skill の文書でフラグだけを書いているところ (`--bulk-download-everything` など) も、この形で実行する。MCP サーバーと CLI が同じ DB を開いているかは、両 MCP の `--status` で確かめる ([`docs/ERROR-HANDLING.md`](docs/ERROR-HANDLING.md) の「MCP サーバーが開いている DB を確かめる」)
 

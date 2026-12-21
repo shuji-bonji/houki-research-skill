@@ -201,7 +201,7 @@ houki-nta-mcp 固有の `available_doc_ids` (新しい順に 30 件、`docId` / 
 ### MCP 呼び出しの引数
 
 ```jsonc
-// ① nta_inspect_pdf_meta { kind: "comparison", save: true } の next_actions[0].example を extract_tables に渡す（引数名 file_path は filePath に直す）
+// ① nta_inspect_pdf_meta { kind: "comparison", save: true } の next_actions[0].example を extract_tables に渡す（houki-nta-mcp v0.28.0 以下は引数名 file_path を filePath に直す）
 {
   "tool": "extract_tables",
   "args": {

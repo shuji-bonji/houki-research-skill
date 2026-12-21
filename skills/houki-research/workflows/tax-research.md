@@ -254,7 +254,7 @@ citation では、引いた条文を「法律 (法的根拠)」、通達を「�
 flowchart TB
   meta["応答の attachedPdfs[].read_strategy と saved[].path を見る"]
   meta --> reader{"pdf-reader-mcp はあるか"}
-  reader -->|ある| t1["next_actions[0].example を extract_tables に渡す<br/>{ filePath: saved[0].path }<br/>（houki-nta-mcp v0.28.0 以下の file_path は filePath に直す）"]
+  reader -->|ある| t1["next_actions[0].example を extract_tables に渡す<br/>{ filePath: saved[0].path }<br/>（houki-nta-mcp v0.28.1 以上はそのまま。v0.28.0 以下の file_path は filePath に直す。<br/>saved[0].path が pdf-reader-mcp の読めるフォルダーの外なら拒まれる）"]
   reader -->|ない| t2["saved[0].path（無ければ url）を手元の PDF 読み取りツールに渡し<br/>layout_note のとおり左右 2 列の表として読む"]
   t1 --> q2{"表が 0 件 (タグ無し)?"}
   q2 -->|Yes| t3["read_text { filePath, splitColumns: 2 }"]
@@ -269,6 +269,8 @@ flowchart TB
 ```
 
 `saved[].error` が付いた PDF（`HTTP 404` など）は保存できていないので、`next_actions` の `read_url { url, splitColumns: 2 }` で URL のまま読む。
+
+pdf-reader-mcp が `extract_tables` を `INVALID_ARGUMENT`（`detail.reason` が `LOCATIONS_NOT_SET` か `OUTSIDE_LOCATIONS`）で拒んだときは、houki-nta-mcp の保存先が pdf-reader-mcp の読めるフォルダーに入っていない（pdf-reader-mcp v0.35.0 以上）。引数を直しても通らないので、`PDF_INPUT_DIRS` か `~/.config/pdf-agent-stack/config.json` の `inputDirs` に保存先（`saved[].path` のフォルダー。既定は `~/.cache/houki-nta-mcp/files`）を入れるようユーザーに頼み、その間は `read_url { url, splitColumns: 2 }` で読む。citation には、表として取れず本文として読んだことを書く。
 
 ### ステップ ⑧: 階層を明示した citation 付き回答
 
